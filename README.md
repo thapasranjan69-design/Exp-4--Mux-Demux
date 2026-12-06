@@ -16,14 +16,61 @@ Boolean Functions
 
 ## Design / RTL Program
 
-```
-mux_demux.v // Experiment 4 : 2:1 Multiplexer and 1:2 Demultiplexer module mux_demux (    input  A, B,      // data inputs of the 2:1 MUX    input  S,         // select line (shared by MUX and DEMUX)    input  D,         // data input of the 1:2 DEMUX    output Y,         // MUX output    output Y0, Y1     // DEMUX outputs );    // 2:1 Multiplexer   : Y = S'.A + S.B    assign Y  = (~S & A) | (S & B);    // 1:2 Demultiplexer : Y0 = S'.D , Y1 = S.D    assign Y0 = ~S & D;    assign Y1 =  S & D; endmodule
+```verilog
+// Experiment 4 : 2:1 Multiplexer and 1:2 Demultiplexer
+module mux_demux (
+    input  A, B,      // data inputs of the 2:1 MUX
+    input  S,         // select line (shared by MUX and DEMUX)
+    input  D,         // data input of the 1:2 DEMUX
+    output Y,         // MUX output
+    output Y0, Y1     // DEMUX outputs
+);
+    // 2:1 Multiplexer  : Y = S'.A + S.B
+    assign Y = (~S & A) | (S & B);
+
+    // 1:2 Demultiplexer : Y0 = S'.D , Y1 = S.D
+    assign Y0 = ~S & D;
+    assign Y1 =  S & D;
+endmodule
 ```
 
+
 ## **Testbench Program
+```verilog
+// Testbench for mux_demux
+module tb4;
+    reg  A, B, S, D;
+    wire Y, Y0, Y1;
+
+    // Instantiate the design under test
+    mux_demux uut (.A(A), .B(B), .S(S), .D(D), .Y(Y), .Y0(Y0), .Y1(Y1));
+
+    initial begin
+        // Waveform dump for DVE
+        \$dumpfile("mux_demux.vcd");
+        \$dumpvars(0, tb4);
+
+        \$display(" S A B D | Y Y0 Y1");
+        \$display("---------+---------");
+        \$monitor(" %b %b %b %b | %b %b  %b", S, A, B, D, Y, Y0, Y1);
+
+        // Select line S = 0
+        S = 0; A = 0; B = 0; D = 0; #10;
+        S = 0; A = 0; B = 1; D = 1; #10;
+        S = 0; A = 1; B = 0; D = 1; #10;
+        S = 0; A = 1; B = 1; D = 0; #10;
+
+        // Select line S = 1
+        S = 1; A = 0; B = 0; D = 0; #10;
+        S = 1; A = 0; B = 1; D = 1; #10;
+        S = 1; A = 1; B = 0; D = 1; #10;
+        S = 1; A = 1; B = 1; D = 0; #10;
+
+        \$finish;
+    end
+endmodule
 ```
-mux_demux_tb.v // Testbench for mux_demux module tb4;    reg  A, B, S, D;    wire Y, Y0, Y1;    // Instantiate the design under test    mux_demux uut (.A(A), .B(B), .S(S), .D(D), .Y(Y), .Y0(Y0), .Y1(Y1));    initial begin        // Waveform dump for DVE        $dumpfile("mux_demux.vcd");        $dumpvars(0, tb4);        $display(" S A B D | Y Y0 Y1");        $display("---------+---------");        $monitor(" %b %b %b %b | %b  %b  %b", S, A, B, D, Y, Y0, Y1);        // Select line S = 0        S = 0; A = 0; B = 0; D = 0; #10;        S = 0; A = 0; B = 1; D = 1; #10;        S = 0; A = 1; B = 0; D = 1; #10;        S = 0; A = 1; B = 1; D = 0; #10;        // Select line S = 1        S = 1; A = 0; B = 0; D = 0; #10;        S = 1; A = 0; B = 1; D = 1; #10;        S = 1; A = 1; B = 0; D = 1; #10;        S = 1; A = 1; B = 1; D = 0; #10;        $finish;    end endmodule
-```
+
 
 ## Truth Table
 
@@ -88,6 +135,9 @@ The 2:1 Multiplexer and 1:2 Demultiplexer were realized using Verilog HDL:
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
 
 ## Output
+
+<img width="602" height="335" alt="image" src="https://github.com/user-attachments/assets/c4808805-760a-4b55-8607-62eedb28424d" />
+
 
 
 ## Viva-Voce Questions
